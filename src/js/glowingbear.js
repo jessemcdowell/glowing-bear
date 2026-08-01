@@ -665,9 +665,11 @@ weechat.controller('WeechatCtrl', ['$rootScope', '$scope', '$store', '$timeout',
         var scroll = function() {
             var sTop = bl.scrollTop;
             // Determine if we want to scroll at all
-            // Give the check 3 pixels of slack so you don't have to hit
-            // the exact spot. This fixes a bug in some browsers
-            if (((scrollToReadmarker || moreLines) && sTop < sVal) || (Math.abs(sTop - sVal) < 3)) {
+            // Give the check some slack so you don't have to hit the exact
+            // spot - both for browser quirks and because whole-number line
+            // heights don't always add up to a whole-number scrollHeight,
+            // so "at the bottom" can be a couple pixels off even when it visually is.
+            if (((scrollToReadmarker || moreLines) && sTop < sVal) || (Math.abs(sTop - sVal) < 10)) {
                 var readmarker = document.querySelector(".readmarker");
                 if (scrollToReadmarker && readmarker) {
                     // Switching channels, scroll to read marker

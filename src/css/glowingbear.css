@@ -354,6 +354,10 @@ input[type=text], input[type=password], #sendMessage {
     -webkit-transition:0.2 ease-in-out all;
     transition:0.2s ease-in-out all;
     -webkit-overflow-scrolling: touch; /* Native scroll on ios */
+    /* Scrolling to the bottom is handled manually in JS (scrollWithBuffer).
+       Native scroll anchoring (mainly Firefox) fights that by silently
+       adjusting scrollTop itself as lines are inserted, so turn it off. */
+    overflow-anchor: none;
 }
 #bufferlines > table {
     margin-top: 35px;

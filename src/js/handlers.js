@@ -5,7 +5,7 @@
 
 var weechat = angular.module('weechat');
 
-weechat.factory('handlers', ['$rootScope', '$log', 'models', 'plugins', 'notifications', 'bufferResume', function($rootScope, $log, models, plugins, notifications, bufferResume) {
+weechat.factory('handlers', ['$rootScope', '$timeout', '$log', 'models', 'plugins', 'notifications', 'bufferResume', function($rootScope, $timeout, $log, models, plugins, notifications, bufferResume) {
 
     var handleVersionInfo = function(message) {
         var content = message.objects[0].content;
@@ -166,7 +166,13 @@ weechat.factory('handlers', ['$rootScope', '$log', 'models', 'plugins', 'notific
             }
 
             if (buffer.active && !manually) {
-                $rootScope.scrollWithBuffer();
+                // Defer until after Angular has rendered the new line's DOM node -
+                // reading scrollHeight synchronously here still reflects the
+                // pre-insert layout, so "are we at the bottom" comes out wrong
+                // for anything that changes buffer height by more than the slack.
+                $timeout(function() {
+                    $rootScope.scrollWithBuffer();
+                });
             }
 
             if (!manually && (!buffer.active || !$rootScope.isWindowFocused())) {
