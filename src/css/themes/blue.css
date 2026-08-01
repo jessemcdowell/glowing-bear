@@ -1,6 +1,6 @@
 @import "dark.css";
 
-body {
+body, .context-menu {
     background-color: #1d222c;
     color: #dfdfcf;
 }

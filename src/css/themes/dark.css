@@ -1,4 +1,4 @@
-body {
+body, .context-menu {
     background-color: #181818;
     color: #ddd;
 }

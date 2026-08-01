@@ -23,5 +23,6 @@ import "./js/imgur-drop-directive.js";
 import "./js/whenscrolled-directive.js";
 import "./js/inputbar.js";
 import "./js/plugin-directive.js";
+import "./js/contextmenu-directive.js";
 
 import "./js/imgur.js";

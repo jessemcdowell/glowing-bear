@@ -964,3 +964,31 @@ code {
 #bufferlines.hideTime td.prefix {
     display:none;
 }
+
+.context-menu {
+    position: fixed;
+    display: block;
+    z-index: 10000;
+    min-width: 160px;
+    border: 0;
+}
+
+/* Bootstrap hardcodes #333 text and a white hover on .dropdown-menu links;
+   override so the menu reads like the surrounding themed buffer instead. */
+.context-menu.dropdown-menu > li > a {
+    color: inherit;
+}
+
+.context-menu.dropdown-menu > li > a:hover,
+.context-menu.dropdown-menu > li > a:focus {
+    color: inherit;
+    background-color: rgba(128, 128, 128, 0.2);
+}
+
+/* Suppresses the native text-selection/callout popup while a long-press
+   is deciding whether to open our own context menu on touch devices. */
+.context-menu-armed {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}

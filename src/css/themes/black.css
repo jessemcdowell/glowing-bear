@@ -1,6 +1,6 @@
 @import "dark.css";
 
-body, .modal-content {
+body, .modal-content, .context-menu {
    background-color: #000;
 }
 

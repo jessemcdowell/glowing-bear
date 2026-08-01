@@ -539,6 +539,20 @@ export const connectionFactory = ['$rootScope', '$log', 'handlers', 'models', 's
         }));
     };
 
+    /*
+     * Format and send a weechat message targeted at a specific buffer,
+     * regardless of which buffer is currently active in the UI.
+     *
+     * @param bufferPointer weechat pointer of the target buffer, e.g. "0x123abc"
+     * @param message command/text to run in that buffer's context
+     */
+    var sendMessageToBuffer = function(bufferPointer, message) {
+        ngWebsockets.send(weeChat.Protocol.formatInput({
+            buffer: bufferPointer,
+            data: message
+        }));
+    };
+
     var sendHotlistClear = function() {
         if (models.version[0] >= 1) {
             // WeeChat >= 1 supports clearing hotlist with this command
@@ -669,6 +683,7 @@ export const connectionFactory = ['$rootScope', '$log', 'handlers', 'models', 's
         disconnect: disconnect,
         sendMessage: sendMessage,
         sendCoreCommand: sendCoreCommand,
+        sendMessageToBuffer: sendMessageToBuffer,
         sendHotlistClear: sendHotlistClear,
         sendHotlistClearAll: sendHotlistClearAll,
         fetchMoreLines: fetchMoreLines,

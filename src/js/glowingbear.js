@@ -544,6 +544,47 @@ weechat.controller('WeechatCtrl', ['$rootScope', '$scope', '$store', '$timeout',
         }
     };
 
+    $scope.closeBuffer = function(buffer) {
+        connection.sendMessageToBuffer('0x' + buffer.id, '/buffer close');
+    };
+
+    $scope.leaveBuffer = function(buffer) {
+        connection.sendMessageToBuffer('0x' + buffer.id, '/part');
+    };
+
+    $scope.whois = function(nickname) {
+        connection.sendMessage('/whois ' + nickname);
+    };
+
+    $scope.getBufferContextMenuItems = function(buffer) {
+        var items = [];
+        if (buffer.type === 'channel') {
+            items.push({ label: 'Leave channel', action: function() { $scope.leaveBuffer(buffer); } });
+        }
+        items.push({ label: 'Close buffer', action: function() { $scope.closeBuffer(buffer); } });
+        return items;
+    };
+
+    $scope.getNickContextMenuItems = function(nick) {
+        return [
+            { label: 'Whois', action: function() { $scope.whois(nick.name); } },
+            { label: 'Query', action: function() { $scope.openBuffer(nick.name); } }
+        ];
+    };
+
+    $scope.getBufferLineContextMenuItems = function(bufferline) {
+        var prefix = bufferline.prefix;
+        if (!prefix || !prefix.length) {
+            return [];
+        }
+        // Same extraction addMention() uses: the last prefix part is the plain nick.
+        var nick = prefix[prefix.length - 1].text;
+        if (!nick) {
+            return [];
+        }
+        return $scope.getNickContextMenuItems({ name: nick });
+    };
+
 
 //XXX this does not belong here (or does it?)
     // Calculate number of lines to fetch

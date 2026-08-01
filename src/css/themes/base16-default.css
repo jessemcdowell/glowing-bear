@@ -17,7 +17,7 @@
     --base0F: #A16946; /* "Brown": Deprecated, Opening/Closing Embedded Language Tags e.g. <?php ?> */
 }
 
-body {
+body, .context-menu {
     background-color: var(--base00);
     color: var(--base05);
 }
