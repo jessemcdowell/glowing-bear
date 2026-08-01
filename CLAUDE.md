@@ -12,11 +12,10 @@ Requires WeeChat ≥ 2.9 on the server side.
 
 ```bash
 npm install              # install deps (runs automatically before `start`)
-npm start                # webpack dev server on http://localhost:8000 with live reload
+npm start                # webpack dev server on http://localhost:8080 with live reload
 npm run build            # production build into build/
 npm run lint             # jshint over src/js/*.js and test/unit/*.js
 npm test                 # karma + jasmine unit tests (single run; uses webpack preprocessor)
-npm run protractor       # e2e tests — REQUIRES Glowing Bear on :8000 AND WeeChat relay on :9001
 ./run_tests.sh           # what CI runs: lint + unit tests
 npm run tauri -- dev     # run the Tauri desktop wrapper in dev mode
 npm run tauri -- build   # build native desktop bundles
