@@ -974,7 +974,14 @@ code {
     display: block;
     z-index: 10000;
     min-width: 160px;
+    max-width: calc(100vw - 16px);
     border: 0;
+}
+
+/* Kept invisible until contextmenu-directive.js has measured and clamped
+   its position, so it never flashes off-screen before snapping into place. */
+.context-menu.positioning {
+    visibility: hidden;
 }
 
 /* Bootstrap hardcodes #333 text and a white hover on .dropdown-menu links;
@@ -989,10 +996,33 @@ code {
     background-color: rgba(128, 128, 128, 0.2);
 }
 
-/* Suppresses the native text-selection/callout popup while a long-press
-   is deciding whether to open our own context menu on touch devices. */
+/* Any element that can open the context menu must never let the browser's
+   own long-press text-selection/callout UI race our JS long-press timer —
+   this has to be unconditional (not just while "armed"), since the native
+   gesture recognizer starts on touchstart, before our timer has fired. */
+[context-menu] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+}
+
 .context-menu-armed {
     -webkit-touch-callout: none;
     -webkit-user-select: none;
     user-select: none;
+}
+
+/* Touch targets: Bootstrap's dropdown-menu padding (3px/20px) is too small
+   to hit reliably with a finger. Widen on coarse (touch) pointers only, so
+   mouse/trackpad users keep the compact desktop sizing. */
+@media (pointer: coarse) {
+    .context-menu.dropdown-menu > li > a {
+        padding: 12px 20px;
+        min-height: 44px;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        font-size: 16px;
+    }
 }

@@ -125,7 +125,7 @@ weechat.directive('contextMenuPopup', ['contextMenuService', '$document', '$time
     return {
         restrict: 'E',
         template:
-            '<ul class="dropdown-menu context-menu" ng-if="menu.visible" ng-style="{top: menu.y + \'px\', left: menu.x + \'px\'}">' +
+            '<ul class="dropdown-menu context-menu positioning" ng-if="menu.visible" ng-style="{top: menu.y + \'px\', left: menu.x + \'px\'}">' +
                 '<li ng-repeat="item in menu.items"><a href="#" ng-click="run(item)">{{ item.label }}</a></li>' +
             '</ul>',
         link: function(scope, element) {
@@ -136,8 +136,18 @@ weechat.directive('contextMenuPopup', ['contextMenuService', '$document', '$time
                 item.action();
             };
 
-            function onOutsideAction() {
+            function onOutsideAction(event) {
                 if (!scope.menu.visible) {
+                    return;
+                }
+                // A tap/click that lands inside the menu itself isn't
+                // "outside" — on touch this fires on touchstart, before the
+                // item's own ng-click runs on touchend/click, so closing
+                // here would remove the <a> before it ever registers the
+                // tap (this is what made e.g. "Close buffer" appear dead
+                // on mobile).
+                if (event.target && element[0].querySelector('.context-menu') &&
+                    element[0].querySelector('.context-menu').contains(event.target)) {
                     return;
                 }
                 scope.$apply(function() {
@@ -169,14 +179,17 @@ weechat.directive('contextMenuPopup', ['contextMenuService', '$document', '$time
                     }
                     var rect = menuEl.getBoundingClientRect();
                     var margin = 8;
-                    var maxX = window.innerWidth - rect.width - margin;
-                    var maxY = window.innerHeight - rect.height - margin;
-                    if (scope.menu.x > maxX) {
-                        scope.menu.x = Math.max(margin, maxX);
-                    }
-                    if (scope.menu.y > maxY) {
-                        scope.menu.y = Math.max(margin, maxY);
-                    }
+                    // visualViewport reflects the actual visible area under
+                    // pinch-zoom on mobile; innerWidth/Height don't.
+                    var viewportWidth = window.visualViewport ? window.visualViewport.width : window.innerWidth;
+                    var viewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+                    var maxX = viewportWidth - rect.width - margin;
+                    var maxY = viewportHeight - rect.height - margin;
+                    scope.menu.x = Math.min(Math.max(margin, scope.menu.x), Math.max(margin, maxX));
+                    scope.menu.y = Math.min(Math.max(margin, scope.menu.y), Math.max(margin, maxY));
+                    // Reveal now that position is clamped — avoids a flash
+                    // at the raw (possibly off-screen) touch/click point.
+                    menuEl.classList.remove('positioning');
                 });
             });
 
