@@ -6,6 +6,13 @@ import * as Favico from "favico.js";
 import { connectionFactory } from './connection';
 import { sortBy } from './misc';
 
+// Tolerance (px) for "are we scrolled to the bottom of #bufferlines".
+// Was 10, bumped up: mobile touch scrolling (rubber-banding, momentum
+// overshoot, dynamic browser-chrome resizing) drifts scrollTop further
+// from the true bottom than desktop wheel/trackpad scrolling does, and a
+// too-tight tolerance meant auto-scroll would silently stop triggering.
+const SCROLL_BOTTOM_SLACK = 40;
+
 /* debounce helper so we dont have to use underscore.js */
 const debounce = function (func, wait, immediate) {
     var timeout;
@@ -653,7 +660,14 @@ weechat.controller('WeechatCtrl', ['$rootScope', '$scope', '$store', '$timeout',
             if (bottom) {
                 eob.scrollIntoView();
             }
-            $rootScope.bufferBottom = eob.offsetTop <= bl.scrollTop + bl.clientHeight;
+            // Same slack as scrollWithBuffer()'s own "am I at the bottom"
+            // check below. This one gates whether *future* incoming lines
+            // get auto-scrolled at all (see the bufferBottom checks that use
+            // it) — with zero tolerance, a couple of px of mobile touch
+            // rubber-banding/momentum overshoot falsely marked the buffer as
+            // "not at bottom" and auto-scroll would silently stop firing
+            // until the user manually scrolled all the way down again.
+            $rootScope.bufferBottom = eob.offsetTop <= bl.scrollTop + bl.clientHeight + SCROLL_BOTTOM_SLACK;
     };
 
     $rootScope.scrollWithBuffer = function(scrollToReadmarker, moreLines) {
@@ -669,7 +683,7 @@ weechat.controller('WeechatCtrl', ['$rootScope', '$scope', '$store', '$timeout',
             // spot - both for browser quirks and because whole-number line
             // heights don't always add up to a whole-number scrollHeight,
             // so "at the bottom" can be a couple pixels off even when it visually is.
-            if (((scrollToReadmarker || moreLines) && sTop < sVal) || (Math.abs(sTop - sVal) < 10)) {
+            if (((scrollToReadmarker || moreLines) && sTop < sVal) || (Math.abs(sTop - sVal) < SCROLL_BOTTOM_SLACK)) {
                 var readmarker = document.querySelector(".readmarker");
                 if (scrollToReadmarker && readmarker) {
                     // Switching channels, scroll to read marker

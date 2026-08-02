@@ -439,6 +439,33 @@ weechat.directive('inputBar', function() {
                     return false;
                 }
 
+                // Type-to-focus: if a plain character key lands while focus has
+                // drifted off the message input (e.g. after tapping a buffer,
+                // a context menu item, or dismissing the mobile keyboard) and
+                // isn't in some other real text field, redirect it into the
+                // input instead of losing it — or, worse, letting the browser
+                // treat it as its own shortcut (Firefox opens quick-find on
+                // an unhandled "/" or "'" when nothing editable has focus).
+                // keypress is the right event here: it only fires for keys
+                // that actually produce a character.
+                if ($event.type === 'keypress' && !$event.ctrlKey && !$event.altKey && !$event.metaKey &&
+                    $event.key && $event.key.length === 1) {
+                    var active = document.activeElement;
+                    var activeIsEditable = active && (active === inputNode ||
+                        active.tagName === 'INPUT' || active.tagName === 'TEXTAREA' ||
+                        active.isContentEditable);
+                    var modalOpen = document.querySelector('.gb-modal[data-state="visible"]') !== null;
+                    if (!activeIsEditable && !modalOpen) {
+                        $event.preventDefault();
+                        inputNode.focus();
+                        $scope.command = ($scope.command || '') + $event.key;
+                        inputNode.value = $scope.command;
+                        var len = inputNode.value.length;
+                        inputNode.setSelectionRange(len, len);
+                        return true;
+                    }
+                }
+
                 // reset quick keys display
                 $rootScope.showQuickKeys = false;
 
