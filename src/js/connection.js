@@ -21,6 +21,23 @@ export const connectionFactory = ['$rootScope', '$log', 'handlers', 'models', 's
     var hotlistInterval;
     var handleClose;
 
+    // The connect() success/failure paths run at the end of a promise chain
+    // that mixes native JS Promises (handshake, TOTP prompt, WebCrypto) with
+    // $q (ngWebsockets.send) — so unlike the raw WebSocket onclose/onerror
+    // handlers, whether we're inside an Angular digest when a callback here
+    // fires isn't reliable. A bare $apply() would sometimes throw ("digest
+    // already in progress"); no $apply() at all sometimes leaves state
+    // changes (e.g. clearing the reconnect banner) unrendered until some
+    // unrelated digest happens to fire later. Guard against both.
+    var safeApply = function(fn) {
+        var phase = $rootScope.$root.$$phase;
+        if (phase === '$apply' || phase === '$digest') {
+            fn();
+        } else {
+            $rootScope.$apply(fn);
+        }
+    };
+
     // Global connection lock to prevent multiple connections from being opened
     var locked = false;
 
@@ -452,7 +469,9 @@ export const connectionFactory = ['$rootScope', '$log', 'handlers', 'models', 's
         $log.info('Attempting to reconnect...');
         var d = connectionData;
         connect(d[0], d[1], d[2], d[3], d[4], false, "", d[5], function() {
-            $rootScope.reconnecting = false;
+            safeApply(function() {
+                $rootScope.reconnecting = false;
+            });
             // on success, update active buffer
             models.setActiveBuffer(bufferId);
             $log.info('Sucessfully reconnected to relay');
@@ -461,6 +480,9 @@ export const connectionFactory = ['$rootScope', '$log', 'handlers', 'models', 's
             if (timeout >= 600000) {
                 // If timeout is ten minutes or more, give up
                 $log.info('Failed to reconnect, giving up');
+                safeApply(function() {
+                    $rootScope.reconnecting = false;
+                });
                 handleClose();
             } else {
                 $log.info('Failed to reconnect, scheduling next attempt in', timeout/1000, 'seconds');
