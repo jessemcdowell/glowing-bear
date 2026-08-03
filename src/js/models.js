@@ -114,10 +114,13 @@ models.service('models', ['$rootScope', '$filter', 'bufferResume', function($roo
 
         // Server buffers have this "irc.server.freenode" naming schema, which
         // messes the sorting up. We need it to be "irc.freenode" instead.
+        // Within a server, order by WeeChat's own buffer number (zero-padded
+        // so it sorts correctly as a string) rather than by name, so
+        // hierarchical view's order - and alt+up/down, which walks buffers
+        // in this same order - matches WeeChat's actual buffer order instead
+        // of jumping around alphabetically.
         var serverSortKey = plugin + "." + server +
-            (type === "server" ? "" :  ("." + shortName));
-        // Lowercase it so alt+up/down traverses buffers in the same order
-        // angular's sortBy directive puts them in
+            (type === "server" ? "" : ("." + String(number).padStart(10, "0")));
         serverSortKey = serverSortKey.toLowerCase();
 
         // Buffer opened message does not include notify level
