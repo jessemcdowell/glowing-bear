@@ -68,6 +68,26 @@ models.service('models', ['$rootScope', '$filter', 'bufferResume', function($roo
     this.parseRichText = parseRichText;
 
     /*
+     * Builds the sort key used for hierarchical (server-grouped) buffer
+     * ordering. Servers have this "irc.server.freenode" naming schema, which
+     * messes the sorting up, so we need it to be "irc.freenode" instead.
+     * Within a server, buffers are ordered by WeeChat's own buffer number
+     * (zero-padded so it sorts correctly as a string) rather than by name,
+     * so hierarchical view's order - and alt+up/down, which walks buffers
+     * in this same order - matches WeeChat's actual buffer order instead of
+     * jumping around alphabetically. This is shared by every place that
+     * (re)computes serverSortKey (buffer creation and any handler that
+     * mutates plugin/server/type/number afterwards) so they can't drift out
+     * of sync with each other.
+     */
+    var buildServerSortKey = function(plugin, server, type, number) {
+        var key = plugin + "." + server +
+            (type === "server" ? "" : ("." + String(number).padStart(10, "0")));
+        return key.toLowerCase();
+    };
+    this.buildServerSortKey = buildServerSortKey;
+
+    /*
      * Buffer class
      */
     this.Buffer = function(message) {
@@ -112,16 +132,7 @@ models.service('models', ['$rootScope', '$filter', 'bufferResume', function($roo
         // hide timestamps for certain buffer types
         var hideBufferLineTimes = type && type === 'relay';
 
-        // Server buffers have this "irc.server.freenode" naming schema, which
-        // messes the sorting up. We need it to be "irc.freenode" instead.
-        // Within a server, order by WeeChat's own buffer number (zero-padded
-        // so it sorts correctly as a string) rather than by name, so
-        // hierarchical view's order - and alt+up/down, which walks buffers
-        // in this same order - matches WeeChat's actual buffer order instead
-        // of jumping around alphabetically.
-        var serverSortKey = plugin + "." + server +
-            (type === "server" ? "" : ("." + String(number).padStart(10, "0")));
-        serverSortKey = serverSortKey.toLowerCase();
+        var serverSortKey = buildServerSortKey(plugin, server, type, number);
 
         // Buffer opened message does not include notify level
         if (message.notify !== undefined) {

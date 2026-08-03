@@ -256,6 +256,8 @@ weechat.factory('handlers', ['$rootScope', '$timeout', '$log', 'models', 'plugin
         if (message.notify !== undefined) {
             buffer.notify = message.notify;
         }
+
+        buffer.serverSortKey = models.buildServerSortKey(buffer.plugin, buffer.server, buffer.type, buffer.number);
     };
 
     var handleBufferLineAdded = function(message) {
@@ -283,6 +285,7 @@ weechat.factory('handlers', ['$rootScope', '$timeout', '$log', 'models', 'plugin
         old.fullName = obj.full_name;
         old.title = models.parseRichText(obj.title);
         old.number = obj.number;
+        old.serverSortKey = models.buildServerSortKey(old.plugin, old.server, old.type, old.number);
 
         old.rtitle = "";
         for (var i = 0; i < old.title.length; ++i) {
@@ -325,14 +328,17 @@ weechat.factory('handlers', ['$rootScope', '$timeout', '$log', 'models', 'plugin
         Object.entries(models.getBuffers()).forEach(function([key, buffer]) {
             if (buffer.number > old_number && buffer.number <= new_number) {
                 buffer.number -= 1;
+                buffer.serverSortKey = models.buildServerSortKey(buffer.plugin, buffer.server, buffer.type, buffer.number);
             }
 
             if (buffer.number < old_number && buffer.number >= new_number) {
                 buffer.number += 1;
+                buffer.serverSortKey = models.buildServerSortKey(buffer.plugin, buffer.server, buffer.type, buffer.number);
             }
         });
 
         old.number = new_number;
+        old.serverSortKey = models.buildServerSortKey(old.plugin, old.server, old.type, old.number);
     };
 
     var handleBufferHidden = function(message) {
@@ -362,8 +368,7 @@ weechat.factory('handlers', ['$rootScope', '$timeout', '$log', 'models', 'plugin
             // Update serverSortKey and related variables
             old.plugin = localvars.plugin;
             old.server = localvars.server;
-            old.serverSortKey = old.plugin + "." + old.server +
-                (old.type === "server" ? "" :  ("." + old.shortName));
+            old.serverSortKey = models.buildServerSortKey(old.plugin, old.server, old.type, old.number);
             old.pinned = localvars.pinned === "true";
         }
     };
