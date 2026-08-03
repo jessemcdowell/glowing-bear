@@ -364,6 +364,10 @@ models.service('models', ['$rootScope', '$filter', 'bufferResume', function($roo
             lines: lines,
             clear: clear,
             requestedLines: requestedLines,
+            // unsent input text typed for this buffer, kept here (not on
+            // the input bar's scope) so it stays put when switching buffers
+            // instead of following the input bar around, matching WeeChat
+            inputLine: '',
             addLine: addLine,
             lastSeen: lastSeen,
             unread: unread,

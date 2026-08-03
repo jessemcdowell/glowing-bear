@@ -174,6 +174,16 @@ weechat.controller('WeechatCtrl', ['$rootScope', '$scope', '$store', '$timeout',
     $rootScope.$on('activeBufferChanged', function(event, unreadSum) {
         var ab = models.getActiveBuffer();
 
+        // Input text belongs to the buffer being typed in, not the input
+        // bar, so it stays behind on the old buffer and the new buffer's
+        // own unsent text (if any) takes its place - matching WeeChat,
+        // instead of the in-progress command following you between buffers.
+        var previousBuffer = models.getPreviousBuffer();
+        if (previousBuffer && previousBuffer !== ab) {
+            previousBuffer.inputLine = $scope.command || '';
+        }
+        $scope.command = ab.inputLine || '';
+
         // Discard unread lines above 2 screenfuls. We can click through to get more if needs be
         // This is to keep GB responsive when loading buffers which have seen a lot of traffic. See issue #859
         var linesToRemove = ab.lines.length - (2 * $scope.lines_per_screen + 10);
