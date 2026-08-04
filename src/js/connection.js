@@ -468,7 +468,13 @@ export const connectionFactory = ['$rootScope', '$log', 'handlers', 'models', 's
 
         $log.info('Attempting to reconnect...');
         var d = connectionData;
-        connect(d[0], d[1], d[2], d[3], d[4], false, "", d[5], function() {
+        // connect()'s signature used to be (host, port, path, passwd, tls,
+        // useTotp, totp, noCompression, successCallback, failCallback); when
+        // useTotp/totp were dropped in 724935a this call site wasn't updated,
+        // so successCallback/failCallback below landed in the old
+        // noCompression/successCallback slots (as "" and d[5]) and were never
+        // invoked — reconnecting was never cleared on a successful reconnect.
+        connect(d[0], d[1], d[2], d[3], d[4], d[5], function() {
             safeApply(function() {
                 $rootScope.reconnecting = false;
             });

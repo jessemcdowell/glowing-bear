@@ -121,6 +121,14 @@ function($rootScope, $q) {
                            properties) {
 
         if (ws !== null && ws.readyState !== WebSocket.CLOSED) {
+            // Null out the old socket's handlers before closing it, otherwise
+            // its onclose can still fire asynchronously after the new socket
+            // below has already connected — re-triggering reconnect logic
+            // (e.g. re-showing the reconnect banner) even though we're fine.
+            // https://github.com/glowing-bear/glowing-bear/pull/1309
+            ws.onclose = null;
+            ws.onerror = null;
+            ws.onmessage = null;
             ws.close();
         }
         ws = new WebSocket(url);
