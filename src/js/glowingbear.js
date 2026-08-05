@@ -589,14 +589,29 @@ weechat.controller('WeechatCtrl', ['$rootScope', '$scope', '$store', '$timeout',
         ];
     };
 
-    // Color option names WeeChat uses for nicks embedded in message content
-    // (join/quit/part/mode/nick-change lines put the nick in bufferline.content,
-    // not bufferline.prefix, since prefix is "-->"/"<--"/"--" for those lines).
-    var NICK_CONTENT_CLASSES = ['cof-chat_nick', 'cof-chat_nick_self', 'cof-chat_nick_other',
-        'cof-chat_nick_offline', 'cof-chat_nick_offline_highlight'];
+    // Join/quit/part/mode/nick-change lines put the nick in bufferline.content
+    // (prefix is "-->"/"<--"/"--" for those, not the nick), and its color
+    // there is typically the per-nick hash color (an 'ext' code -> cef-NN
+    // class), not a fixed option name -- so we can't spot it by CSS class.
+    // WeeChat tags every such line with "nick_<name>" (same mechanism
+    // filters/triggers use to match "which nick was this line about"); use
+    // that as ground truth instead of guessing from color.
+    $scope.getBufferLineNick = function(bufferline) {
+        var tags = bufferline.tags;
+        if (!tags) {
+            return null;
+        }
+        for (var i = 0; i < tags.length; i++) {
+            if (tags[i].indexOf('nick_') === 0) {
+                return tags[i].substring('nick_'.length);
+            }
+        }
+        return null;
+    };
 
-    $scope.isNickContentPart = function(part) {
-        return NICK_CONTENT_CLASSES.some(function(cls) { return part.classes.indexOf(cls) >= 0; });
+    $scope.isNickContentPart = function(bufferline, part) {
+        var nick = $scope.getBufferLineNick(bufferline);
+        return !!nick && part.text === nick;
     };
 
     $scope.getBufferLineContextMenuItems = function(bufferline, nick) {
