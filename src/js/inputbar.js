@@ -357,14 +357,16 @@ weechat.directive('inputBar', function() {
             };
 
             //XXX THIS DOES NOT BELONG HERE!
-            $rootScope.addMention = function(bufferline) {
-                if (!bufferline.showHiddenBrackets) {
-                    // the line is a notice or action or something else that doesn't belong
-                    return;
+            $rootScope.addMention = function(bufferline, nick) {
+                if (!nick) {
+                    if (!bufferline.showHiddenBrackets) {
+                        // the line is a notice or action or something else that doesn't belong
+                        return;
+                    }
+                    var prefix = bufferline.prefix;
+                    // Extract nick from bufferline prefix
+                    nick = prefix[prefix.length - 1].text;
                 }
-                var prefix = bufferline.prefix;
-                // Extract nick from bufferline prefix
-                var nick = prefix[prefix.length - 1].text;
 
                 // Check whether the user is still online
                 var buffer = models.getBuffer(bufferline.buffer);

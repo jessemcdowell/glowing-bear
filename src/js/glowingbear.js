@@ -589,13 +589,25 @@ weechat.controller('WeechatCtrl', ['$rootScope', '$scope', '$store', '$timeout',
         ];
     };
 
-    $scope.getBufferLineContextMenuItems = function(bufferline) {
-        var prefix = bufferline.prefix;
-        if (!prefix || !prefix.length) {
-            return [];
+    // Color option names WeeChat uses for nicks embedded in message content
+    // (join/quit/part/mode/nick-change lines put the nick in bufferline.content,
+    // not bufferline.prefix, since prefix is "-->"/"<--"/"--" for those lines).
+    var NICK_CONTENT_CLASSES = ['cof-chat_nick', 'cof-chat_nick_self', 'cof-chat_nick_other',
+        'cof-chat_nick_offline', 'cof-chat_nick_offline_highlight'];
+
+    $scope.isNickContentPart = function(part) {
+        return NICK_CONTENT_CLASSES.some(function(cls) { return part.classes.indexOf(cls) >= 0; });
+    };
+
+    $scope.getBufferLineContextMenuItems = function(bufferline, nick) {
+        if (!nick) {
+            var prefix = bufferline.prefix;
+            if (!prefix || !prefix.length) {
+                return [];
+            }
+            // Same extraction addMention() uses: the last prefix part is the plain nick.
+            nick = prefix[prefix.length - 1].text;
         }
-        // Same extraction addMention() uses: the last prefix part is the plain nick.
-        var nick = prefix[prefix.length - 1].text;
         if (!nick) {
             return [];
         }
